@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<!--
+  DealBite — food deal comparison prototype.
+
+  TO PLUG IN REAL APIS:
+  Open data/providers.js and edit the `search()` method inside each
+  entry of the PROVIDERS object. Everything else (normalizer, ranking,
+  views, modal) works unchanged against real data as long as each
+  search() keeps returning items shaped like SAMPLE_DATA in that file.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DealBite — One search. Every food app compared.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ==== TOKENS ==== */
+  :root{
+    --bg:#0A0E1A;
+    --surface:#121826;
+    --surface-2:#1A2233;
+    --border:#26314A;
+    --text:#EAF0FB;
+    --text-dim:#8B96AD;
+    --text-faint:#5B6480;
+    --orange-1:#FF7A45;
+    --orange-2:#FFB020;
+    --green:#2ED3A0;
+    --red:#FF5C7A;
+    --radius-lg:16px;
+    --radius-md:12px;
+    --radius-sm:8px;
+    --shadow-soft: 0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Inter', system-ui, -apple-system, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(760px 480px at 12% -8%, rgba(255,122,69,0.16), transparent 60%),
+      radial-gradient(700px 520px at 96% 8%, rgba(46,211,160,0.10), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(255,176,32,0.07), transparent 60%),
+      var(--bg);
+    min-height:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tabular{ font-variant-numeric: tabular-nums; }
+  button{ font-family:inherit; }
+  a{ color:inherit; }
+
+  ::selection{ background:rgba(255,122,69,0.35); }
+
+  /* focus visibility */
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--orange-2);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  /* ==== LAYOUT SHELL ==== */
+  .app-shell{
+    max-width:920px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:36px;
+  }
+  .brand-mark{
+    width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:16px; color:#1a1206;
+  }
+  .brand-name{ font-weight:700; font-size:17px; letter-spacing:-0.01em; }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation: fadeUp 420ms ease both; }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ==== BUTTONS ==== */
+  .btn{
+    border:none;
+    border-radius:var(--radius-md);
+    padding:13px 22px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform 120ms ease, box-shadow 120ms ease, background 160ms ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    color:#1a1206;
+    box-shadow:0 8px 22px rgba(255,122,69,0.28);
+  }
+  .btn-primary:hover{ box-shadow:0 10px 26px rgba(255,122,69,0.4); }
+  .btn-ghost{
+    background:var(--surface-2);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{ border-color:#3A4666; }
+  .btn-block{ width:100%; }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+  /* ==== LANDING VIEW ==== */
+  .hero{ text-align:left; margin-bottom:34px; }
+  .hero h1{
+    font-size:clamp(30px, 5vw, 44px);
+    line-height:1.12;
+    letter-spacing:-0.02em;
+    margin:0 0 12px;
+    font-weight:800;
+  }
+  .hero p.sub{
+    color:var(--text-dim);
+    font-size:16px;
+    margin:0;
+    max-width:520px;
+  }
+
+  .search-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:18px;
+    box-shadow:var(--shadow-soft);
+  }
+  .search-row{
+    display:flex;
+    gap:10px;
+  }
+  .search-input-wrap{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:0 16px;
+  }
+  .search-input-wrap svg{ flex:none; opacity:0.55; }
+  #searchInput{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--text);
+    font-size:16px;
+    padding:14px 0;
+    outline:none;
+  }
+  #searchInput::placeholder{ color:var(--text-faint); }
+
+  .pincode-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+    color:var(--text-dim);
+    font-size:14px;
+  }
+  #pincodeInput{
+    width:110px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    color:var(--text);
+    padding:9px 10px;
+    font-size:14px;
+    outline:none;
+  }
+  #pincodeInput:focus{ border-color:var(--orange-2); }
+
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:16px;
+  }
+  .chip{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    cursor:pointer;
+    transition:all 140ms ease;
+  }
+  .chip:hover{ border-color:var(--orange-2); color:var(--text); }
+  .chip.selected{
+    background:rgba(255,122,69,0.14);
+    border-color:var(--orange-1);
+    color:var(--orange-2);
+  }
+
+  .feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-top:30px;
+  }
+  .feature-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:18px 16px;
+  }
+  .feature-card .icon{ font-size:20px; margin-bottom:10px; }
+  .feature-card h3{ margin:0 0 6px; font-size:14px; font-weight:600; }
+  .feature-card p{ margin:0; font-size:13px; color:var(--text-dim); line-height:1.5; }
+
+  /* ==== FILTERS VIEW ==== */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:24px;
+    box-shadow:var(--shadow-soft);
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap; gap:10px;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--border);
+  }
+  .panel-head h2{ margin:0 0 4px; font-size:20px; font-weight:700; }
+  .panel-head .meta{ color:var(--text-dim); font-size:14px; }
+  .panel-head .meta b{ color:var(--text); font-weight:600; }
+
+  .field-group{ margin-bottom:24px; }
+  .field-label{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:14px; font-weight:600; margin-bottom:12px;
+  }
+  .field-label .value{ color:var(--orange-2); font-weight:700; }
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:6px;
+    border-radius:999px;
+    background:var(--surface-2);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    cursor:pointer;
+    border:3px solid var(--bg);
+    box-shadow:0 0 0 1px var(--border);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    cursor:pointer;
+    border:3px solid var(--bg);
+  }
+
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .toggle-row .label-text{ font-size:14px; font-weight:600; }
+  .toggle-row .label-sub{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+  .switch{
+    position:relative; width:46px; height:26px; flex:none;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:999px; cursor:pointer; transition:background 160ms ease;
+  }
+  .switch .knob{
+    position:absolute; top:2px; left:2px;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--text-dim);
+    transition:transform 160ms ease, background 160ms ease;
+  }
+  .switch.on{ background:rgba(46,211,160,0.18); border-color:var(--green); }
+  .switch.on .knob{ transform:translateX(20px); background:var(--green); }
+
+  .select-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    padding:9px 15px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    cursor:pointer;
+    transition:all 140ms ease;
+  }
+  .pill:hover{ border-color:#3A4666; color:var(--text); }
+  .pill.selected{
+    background:rgba(255,122,69,0.14);
+    border-color:var(--orange-1);
+    color:var(--orange-2);
+    font-weight:600;
+  }
+  .pill.provider-pill{ display:flex; align-items:center; gap:8px; }
+  .dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+
+  .segmented{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:6px;
+  }
+  .segmented .seg{
+    flex:1 1 auto;
+    text-align:center;
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    font-weight:600;
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:all 140ms ease;
+    white-space:nowrap;
+  }
+  .segmented .seg.selected{
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    color:#1a1206;
+  }
+
+  select.rating-select{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:11px 14px;
+    border-radius:var(--radius-sm);
+    font-size:14px;
+    outline:none;
+  }
+
+  .panel-actions{
+    display:flex; justify-content:space-between; gap:12px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+
+  /* ==== SEARCHING VIEW ==== */
+  .searching-wrap{
+    text-align:center;
+    padding:24px 0 8px;
+  }
+  .radar{
+    width:110px; height:110px;
+    margin:0 auto 22px;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .radar .ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    border:2px solid rgba(255,122,69,0.4);
+    animation:pulse 1.8s ease-out infinite;
+  }
+  .radar .ring:nth-child(2){ animation-delay:0.6s; }
+  .radar .ring:nth-child(3){ animation-delay:1.2s; }
+  .radar .core{
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    box-shadow:0 0 30px rgba(255,122,69,0.5);
+    z-index:1;
+  }
+  @keyframes pulse{
+    0%{ transform:scale(0.5); opacity:0.9; }
+    100%{ transform:scale(1.9); opacity:0; }
+  }
+  .searching-wrap h2{ font-size:19px; margin:0 0 26px; font-weight:700; }
+
+  .provider-list{
+    display:flex; flex-direction:column; gap:10px;
+    max-width:440px; margin:0 auto 24px;
+    text-align:left;
+  }
+  .provider-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:12px 16px;
+    transition:border-color 200ms ease;
+  }
+  .provider-row.done-ok{ border-color:rgba(46,211,160,0.4); }
+  .provider-row.done-empty{ border-color:var(--border); }
+  .provider-row.done-fail{ border-color:rgba(255,92,122,0.4); }
+
+  .plogo{
+    width:32px; height:32px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; color:#0A0E1A;
+    flex:none;
+  }
+  .prow-name{ font-weight:600; font-size:14px; flex:1; }
+  .prow-status{ font-size:13px; color:var(--text-dim); display:flex; align-items:center; gap:7px; }
+  .prow-status.ok{ color:var(--green); }
+  .prow-status.fail{ color:var(--red); }
+
+  .spinner{
+    width:13px; height:13px;
+    border-radius:50%;
+    border:2px solid var(--border);
+    border-top-color:var(--orange-2);
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .progress-track{
+    max-width:440px; margin:0 auto;
+    height:6px; border-radius:999px;
+    background:var(--surface-2);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--orange-1),var(--orange-2));
+    transition:width 300ms ease;
+  }
+
+  /* ==== RESULTS VIEW ==== */
+  .results-topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:10px;
+  }
+  .results-topbar .meta{ color:var(--text-dim); font-size:14px; }
+  .results-topbar .meta b{ color:var(--text); }
+
+  .savings-hero{
+    background:linear-gradient(135deg, rgba(46,211,160,0.16), rgba(46,211,160,0.04));
+    border:1px solid rgba(46,211,160,0.35);
+    border-radius:var(--radius-lg);
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .savings-hero h2{
+    margin:0 0 16px;
+    font-size:20px;
+    font-weight:700;
+    color:var(--green);
+  }
+  .savings-hero .tiles{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  .stat-tile{
+    background:rgba(10,14,26,0.35);
+    border:1px solid rgba(46,211,160,0.25);
+    border-radius:var(--radius-sm);
+    padding:14px;
+  }
+  .stat-tile .num{ font-size:22px; font-weight:800; }
+  .stat-tile .lbl{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+
+  .best-deal-card{
+    background:var(--surface);
+    border:1px solid var(--orange-1);
+    border-radius:var(--radius-lg);
+    padding:22px;
+    margin-bottom:22px;
+    position:relative;
+    box-shadow:0 0 0 1px rgba(255,122,69,0.12), var(--shadow-soft);
+  }
+  .badge-best{
+    position:absolute; top:-13px; left:22px;
+    background:linear-gradient(135deg,var(--orange-1),var(--orange-2));
+    color:#1a1206;
+    font-size:12px; font-weight:700;
+    padding:6px 14px;
+    border-radius:999px;
+  }
+  .deal-head{
+    display:flex; gap:14px; align-items:flex-start;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .deal-head .plogo{ width:44px; height:44px; border-radius:11px; font-size:18px; }
+  .deal-titles{ flex:1; min-width:180px; }
+  .deal-titles .item-name{ font-size:19px; font-weight:700; margin:0 0 2px; }
+  .deal-titles .rest-name{ color:var(--text-dim); font-size:13px; margin:0 0 8px; }
+  .deal-titles .rating{ font-size:13px; color:var(--orange-2); font-weight:600; }
+
+  .deal-price{ text-align:right; }
+  .deal-price .final{ font-size:26px; font-weight:800; }
+  .deal-price .original{ color:var(--text-faint); text-decoration:line-through; font-size:14px; margin-left:6px; }
+
+  .tag-row{ display:flex; flex-wrap:wrap; gap:7px; margin:14px 0; }
+  .tag{
+    font-size:12px; padding:5px 11px; border-radius:999px;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim);
+  }
+  .tag.veg{ color:var(--green); border-color:rgba(46,211,160,0.4); }
+  .tag.nonveg{ color:var(--red); border-color:rgba(255,92,122,0.4); }
+  .tag.offer{ color:var(--orange-2); border-color:rgba(255,176,32,0.4); }
+
+  .breakdown{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    margin:16px 0 20px;
+  }
+  .bd-item{ background:var(--surface-2); padding:12px 14px; }
+  .bd-item .lbl{ font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+  .bd-item .val{ font-size:15px; font-weight:700; }
+  .bd-item.green .val{ color:var(--green); }
+
+  .deal-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  .section-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:14px; flex-wrap:wrap; gap:10px;
+  }
+  .section-head h3{ margin:0; font-size:16px; font-weight:700; }
+
+  .view-toggle{
+    display:flex; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:3px; gap:2px;
+  }
+  .view-toggle button{
+    background:transparent; border:none; color:var(--text-dim);
+    padding:7px 14px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .view-toggle button.active{ background:var(--surface); color:var(--text); }
+
+  .deal-cards{ display:flex; flex-direction:column; gap:10px; margin-bottom:8px; }
+  .deal-card{
+    display:flex; align-items:center; gap:14px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-md); padding:14px 16px;
+  }
+  .deal-card.top{ border-color:rgba(255,122,69,0.4); }
+  .rank-dot{
+    width:24px; height:24px; border-radius:50%;
+    background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:var(--text-dim); flex:none;
+  }
+  .deal-card .plogo{ width:36px; height:36px; border-radius:9px; font-size:15px; flex:none; }
+  .deal-card .info{ flex:1; min-width:0; }
+  .deal-card .info .iname{ font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .deal-card .info .isub{ font-size:12px; color:var(--text-dim); display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .deal-card .price-col{ text-align:right; flex:none; }
+  .deal-card .price-col .p{ font-size:16px; font-weight:800; }
+
+  .provider-note{
+    font-size:13px; color:var(--text-faint);
+    padding:10px 14px;
+    background:var(--surface);
+    border:1px dashed var(--border);
+    border-radius:var(--radius-sm);
+    margin-bottom:8px;
+  }
+
+  .table-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); }
+  table.deals-table{ width:100%; border-collapse:collapse; min-width:640px; }
+  table.deals-table th, table.deals-table td{
+    padding:12px 14px; text-align:left; font-size:13px;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  table.deals-table th{ color:var(--text-dim); font-weight:600; background:var(--surface); }
+  table.deals-table td{ background:var(--surface); }
+  table.deals-table tr.best-row td{ background:rgba(255,122,69,0.08); }
+  table.deals-table tr:last-child td{ border-bottom:none; }
+
+  .empty-state{
+    text-align:center; padding:60px 20px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+  }
+  .empty-state .emoji{ font-size:38px; margin-bottom:14px; }
+  .empty-state h3{ margin:0 0 8px; font-size:17px; }
+  .empty-state p{ margin:0 0 20px; color:var(--text-dim); font-size:14px; }
+
+  /* ==== MODAL ==== */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(5,7,13,0.72);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-backdrop.open{ display:flex; animation:fadeIn 200ms ease; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+  .modal-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:30px;
+    max-width:380px; width:100%;
+    text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,0.5);
+  }
+  .ring-wrap{ position:relative; width:110px; height:110px; margin:0 auto 20px; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-wrap .ring-bg{ stroke:var(--surface-2); }
+  .ring-wrap .ring-fg{ stroke:url(#ringGrad); transition:stroke-dashoffset 1s linear; }
+  .ring-num{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:32px; font-weight:800;
+  }
+  .modal-card h3{ margin:0 0 6px; font-size:18px; }
+  .modal-card .sub{ color:var(--text-dim); font-size:14px; margin:0 0 20px; }
+  .modal-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px; }
+  .modal-tiles .mt{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:12px;
+  }
+  .modal-tiles .mt .v{ font-size:16px; font-weight:700; }
+  .modal-tiles .mt .l{ font-size:11px; color:var(--text-dim); margin-top:3px; }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ flex:1; }
+
+  /* ==== TOAST ==== */
+  .toast-stack{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; gap:8px; z-index:200;
+    align-items:center;
+    width:100%; padding:0 16px;
+  }
+  .toast{
+    background:#1D2436; border:1px solid var(--border);
+    color:var(--text); padding:12px 18px; border-radius:999px;
+    font-size:13px; font-weight:500;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    animation:toastIn 220ms ease;
+    max-width:90vw;
+  }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  .toast.fading{ animation:toastOut 220ms ease forwards; }
+  @keyframes toastOut{ to{ opacity:0; transform:translateY(10px); } }
+
+  /* ==== RESPONSIVE ==== */
+  @media (max-width:600px){
+    .app-shell{ padding:20px 14px 70px; }
+    .search-row{ flex-direction:column; }
+    .feature-grid{ grid-template-columns:1fr; }
+    .savings-hero .tiles{ grid-template-columns:1fr; }
+    .deal-head{ flex-direction:column; }
+    .deal-price{ text-align:left; }
+    .breakdown{ grid-template-columns:repeat(2,1fr); }
+    .deal-card{ flex-wrap:wrap; }
+    .deal-card .price-col{ margin-left:auto; }
+    .panel{ padding:18px; }
+    .panel-actions{ flex-direction:column-reverse; }
+    .panel-actions .btn{ width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="brand">
+    <div class="brand-mark">D</div>
+    <div class="brand-name">DealBite</div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- VIEW 1: LANDING / SEARCH                                       -->
+  <!-- ============================================================ -->
+  <section id="view-landing" class="view active">
+    <div class="hero">
+      <h1>One search. Every food app compared.</h1>
+      <p class="sub">DealBite checks Swiggy, Zomato, Domino's, Pizza Hut and McDonald's at once, then shows you the deal that actually wins on price, time and what you asked for.</p>
+    </div>
+
+    <div class="search-card">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="text" placeholder="Search for pizza, burger, biryani…" value="pizza" />
+        </div>
+        <button class="btn btn-primary" id="btnCompare">Compare deals →</button>
+      </div>
+      <div class="pincode-row">
+        Delivering to
+        <input id="pincodeInput" type="text" value="208001" maxlength="6" inputmode="numeric" />
+      </div>
+      <div class="chips" id="quickChips">
+        <div class="chip selected" data-q="pizza">Pizza</div>
+        <div class="chip" data-q="burger">Burger</div>
+        <div class="chip" data-q="biryani">Biryani</div>
+        <div class="chip" data-q="sushi">Sushi</div>
+      </div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">💰</div>
+        <h3>Landed price, not sticker price</h3>
+        <p>Delivery fees, taxes, packaging and discounts, added up before you decide.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⏱️</div>
+        <h3>Real ETAs</h3>
+        <p>See which app actually gets food to your door fastest right now.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎯</div>
+        <h3>Your priorities</h3>
+        <p>Cheapest, fastest, top rated, or best offer — ranked your way.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- VIEW 2: FILTERS                                                -->
+  <!-- ============================================================ -->
+  <section id="view-filters" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Set your filters</h2>
+          <div class="meta">Looking for: <b id="filtQueryLabel">pizza</b> &nbsp;·&nbsp; Delivering to: <b id="filtPincodeLabel">208001</b></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Max budget <span class="value tabular" id="budgetVal">₹450</span></div>
+        <input type="range" id="budgetSlider" min="150" max="700" step="10" value="450" />
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Max delivery time <span class="value tabular" id="timeVal">40 min</span></div>
+        <input type="range" id="timeSlider" min="15" max="60" step="5" value="40" />
+      </div>
+
+      <div class="field-group">
+        <div class="toggle-row">
+          <div>
+            <div class="label-text">Vegetarian only</div>
+            <div class="label-sub">Hide non-veg items from results</div>
+          </div>
+          <div class="switch" id="vegToggle"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Minimum rating</div>
+        <select class="rating-select" id="ratingSelect">
+          <option value="0">Any</option>
+          <option value="4.0">4.0+</option>
+          <option value="4.3">4.3+</option>
+          <option value="4.5">4.5+</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Pizza size</div>
+        <div class="select-pills" id="sizePills">
+          <div class="pill selected" data-val="Regular">Regular</div>
+          <div class="pill selected" data-val="Medium">Medium</div>
+          <div class="pill selected" data-val="Large">Large</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Crust</div>
+        <div class="select-pills" id="crustPills">
+          <div class="pill selected" data-val="Hand Tossed">Hand Tossed</div>
+          <div class="pill selected" data-val="Thin Crust">Thin Crust</div>
+          <div class="pill selected" data-val="Cheese Burst">Cheese Burst</div>
+          <div class="pill selected" data-val="Pan">Pan</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Compare across</div>
+        <div class="select-pills" id="providerPills"></div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:6px;">
+        <div class="field-label">Priority</div>
+        <div class="segmented" id="prioritySeg">
+          <div class="seg selected" data-val="balanced">Best overall</div>
+          <div class="seg" data-val="cheap">Cheapest</div>
+          <div class="seg" data-val="fast">Fastest</div>
+          <div class="seg" data-val="rating">Top rated</div>
+          <div class="seg" data-val="offer">Best offer</div>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button class="btn btn-ghost" id="btnBackToLanding">← Back</button>
+        <button class="btn btn-primary" id="btnFindDeals">Find best deals →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- VIEW 3: SEARCHING                                              -->
+  <!-- ============================================================ -->
+  <section id="view-searching" class="view">
+    <div class="searching-wrap">
+      <div class="radar">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="core">🍕</div>
+      </div>
+      <h2>Searching across 5 apps…</h2>
+      <div class="provider-list" id="searchingList"></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- VIEW 4: RESULTS                                                -->
+  <!-- ============================================================ -->
+  <section id="view-results" class="view">
+    <div class="results-topbar">
+      <div class="meta">Results for <b id="resQueryLabel">pizza</b> · delivering to <b id="resPincodeLabel">208001</b></div>
+      <button class="btn btn-ghost" id="btnAdjustTop">Adjust filters</button>
+    </div>
+
+    <div id="resultsBody"></div>
+  </section>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- REDIRECT MODAL                                                 -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <div class="ring-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF7A45"/>
+            <stop offset="100%" stop-color="#FFB020"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="55" cy="55" r="48" fill="none" stroke-width="8"/>
+        <circle class="ring-fg" id="ringFg" cx="55" cy="55" r="48" fill="none" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-num" id="ringNum">5</div>
+    </div>
+    <h3>Taking you to the deal</h3>
+    <p class="sub" id="modalProviderLine">Opening Swiggy in a new tab…</p>
+    <div class="modal-tiles">
+      <div class="mt"><div class="v tabular" id="modalPrice">₹0</div><div class="l">You pay</div></div>
+      <div class="mt"><div class="v tabular" id="modalEta">0–0 min</div><div class="l">Delivery</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnModalCancel">Cancel</button>
+      <button class="btn btn-primary" id="btnModalOpenNow">Open now →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="data/providers.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  // ==== 1. HELPERS ====
+
+  function esc(str){
+    const d = document.createElement('div');
+    d.textContent = String(str == null ? '' : str);
+    return d.innerHTML;
+  }
+
+  function rupee(n){
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+
+  function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+  function showToast(msg, type){
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(()=>{
+      el.classList.add('fading');
+      setTimeout(()=> el.remove(), 240);
+    }, 2600);
+  }
+
+  function showView(id){
+    document.querySelectorAll('.view').forEach(v=> v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  function wait(ms){ return new Promise(res=> setTimeout(res, ms)); }
+
+  // ==== STATE ====
+
+  const state = {
+    query: 'pizza',
+    pincode: '208001',
+    budget: 450,
+    maxTime: 40,
+    vegOnly: false,
+    minRating: 0,
+    sizes: ['Regular','Medium','Large'],
+    crusts: ['Hand Tossed','Thin Crust','Cheese Burst','Pan'],
+    providers: Object.keys(PROVIDERS),
+    priority: 'balanced',
+    lastResult: null // { ranked, byProvider, matchingCount }
+  };
+
+  const WEIGHTS = {
+    balanced: { price:0.35, eta:0.35, rating:0.20, offer:0.10 },
+    cheap:    { price:0.70, eta:0.15, rating:0.10, offer:0.05 },
+    fast:     { price:0.15, eta:0.70, rating:0.10, offer:0.05 },
+    rating:   { price:0.15, eta:0.15, rating:0.60, offer:0.10 },
+    offer:    { price:0.25, eta:0.15, rating:0.10, offer:0.50 }
+  };
+
+  // ==== 4. NORMALIZER ====
+
+  function normalizeRaw(raw, provider){
+    const crustMap = {
+      'Hand Tossed': 'Hand Tossed',
+      'Classic Hand Tossed': 'Hand Tossed',
+      'Thin Crust': 'Thin Crust',
+      'Cheese Burst': 'Cheese Burst',
+      'Pan': 'Pan'
+    };
+    const total = raw.base + raw.delivery + raw.taxes + raw.packaging - raw.discount;
+    return {
+      uid: provider.id + '-' + raw.restaurant + '-' + raw.item + '-' + raw.size,
+      providerId: provider.id,
+      providerName: provider.name,
+      providerColor: provider.color,
+      providerLogo: provider.logo,
+      restaurant: raw.restaurant,
+      item: raw.item,
+      size: raw.size,
+      crust: crustMap[raw.crust] || raw.crust,
+      veg: raw.veg,
+      rating: raw.rating,
+      base: raw.base,
+      delivery: raw.delivery,
+      taxes: raw.taxes,
+      packaging: raw.packaging,
+      discount: raw.discount,
+      total: total,
+      etaMin: raw.etaMin,
+      etaMax: raw.etaMax,
+      offers: raw.offers || [],
+      tags: raw.tags || [],
+      link: raw.link,
+      score: 0
+    };
+  }
+
+  function matchesQuery(raw, query){
+    const q = (query || '').trim().toLowerCase();
+    if (!q) return true;
+    const hay = [raw.item, raw.restaurant, ...(raw.tags||[])].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  // ==== 5. SEARCH ORCHESTRATOR ====
+
+  async function runSearch(query, ctx, selectedProviderIds, onProviderDone){
+    const promises = selectedProviderIds.map(pid=>{
+      const provider = PROVIDERS[pid];
+      return (async ()=>{
+        await wait(provider.latency + Math.random()*250);
+        const raw = await provider.search(query, ctx);
+        const matched = (raw || []).filter(r=> matchesQuery(r, query));
+        const quotes = matched.map(r=> normalizeRaw(r, provider));
+        onProviderDone(pid, { status:'ok', count: quotes.length, quotes });
+        return { pid, quotes };
+      })().catch(err=>{
+        onProviderDone(pid, { status:'fail', error: err });
+        throw err;
+      });
+    });
+
+    const settled = await Promise.allSettled(promises);
+    let allQuotes = [];
+    const byProvider = {};
+    settled.forEach((res, i)=>{
+      const pid = selectedProviderIds[i];
+      if (res.status === 'fulfilled'){
+        byProvider[pid] = res.value.quotes;
+        allQuotes = allQuotes.concat(res.value.quotes);
+      } else {
+        byProvider[pid] = null; // failed
+      }
+    });
+    return { allQuotes, byProvider };
+  }
+
+  // ==== 6. FILTER + RANK ====
+
+  function applyFilters(quotes){
+    return quotes.filter(q=>{
+      if (q.total > state.budget) return false;
+      if (q.etaMax > state.maxTime && q.etaMin > state.maxTime) return false;
+      if (state.vegOnly && !q.veg) return false;
+      if (q.rating < state.minRating) return false;
+      if (state.sizes.length && !state.sizes.includes(q.size)) return false;
+      if (state.crusts.length && !state.crusts.includes(q.crust)) return false;
+      return true;
+    });
+  }
+
+  function norm(values, x){
+    const min = Math.min(...values), max = Math.max(...values);
+    if (max === min) return 0.5;
+    return (x - min) / (max - min);
+  }
+
+  function rankQuotes(quotes, priorityKey){
+    if (!quotes.length) return [];
+    const w = WEIGHTS[priorityKey] || WEIGHTS.balanced;
+    const totals = quotes.map(q=> q.total);
+    const etas = quotes.map(q=> q.etaMin);
+    const ratings = quotes.map(q=> q.rating);
+    const offerRatios = quotes.map(q=> q.base > 0 ? q.discount / q.base : 0);
+
+    const scored = quotes.map(q=>{
+      const priceScore = 1 - norm(totals, q.total);
+      const etaScore = 1 - norm(etas, q.etaMin);
+      const ratingScore = norm(ratings, q.rating);
+      const offerScore = norm(offerRatios, q.base > 0 ? q.discount / q.base : 0);
+      const score = w.price*priceScore + w.eta*etaScore + w.rating*ratingScore + w.offer*offerScore;
+      return Object.assign({}, q, { score });
+    });
+
+    scored.sort((a,b)=> b.score - a.score);
+    return scored;
+  }
+
+  // ==== 7. VIEW ROUTER / UI WIRING ====
+
+  // -- Landing view --
+  const searchInput = document.getElementById('searchInput');
+  const pincodeInput = document.getElementById('pincodeInput');
+  const quickChips = document.getElementById('quickChips');
+
+  quickChips.addEventListener('click', (e)=>{
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    quickChips.querySelectorAll('.chip').forEach(c=> c.classList.remove('selected'));
+    chip.classList.add('selected');
+    searchInput.value = chip.dataset.q;
+  });
+
+  searchInput.addEventListener('input', ()=>{
+    const v = searchInput.value.trim().toLowerCase();
+    quickChips.querySelectorAll('.chip').forEach(c=>{
+      c.classList.toggle('selected', c.dataset.q === v);
+    });
+  });
+
+  document.getElementById('btnCompare').addEventListener('click', goToFilters);
+
+  function goToFilters(){
+    const q = searchInput.value.trim();
+    if (!q){
+      showToast('Type something to search for');
+      return;
+    }
+    state.query = q;
+    state.pincode = pincodeInput.value.trim() || state.pincode;
+    document.getElementById('filtQueryLabel').textContent = state.query;
+    document.getElementById('filtPincodeLabel').textContent = state.pincode;
+    showView('view-filters');
+  }
+
+  // -- Filters view --
+  const budgetSlider = document.getElementById('budgetSlider');
+  const timeSlider = document.getElementById('timeSlider');
+  const budgetVal = document.getElementById('budgetVal');
+  const timeVal = document.getElementById('timeVal');
+
+  budgetSlider.addEventListener('input', ()=>{
+    state.budget = Number(budgetSlider.value);
+    budgetVal.textContent = rupee(state.budget);
+  });
+  timeSlider.addEventListener('input', ()=>{
+    state.maxTime = Number(timeSlider.value);
+    timeVal.textContent = state.maxTime + ' min';
+  });
+
+  const vegToggle = document.getElementById('vegToggle');
+  vegToggle.addEventListener('click', ()=>{
+    state.vegOnly = !state.vegOnly;
+    vegToggle.classList.toggle('on', state.vegOnly);
+  });
+
+  document.getElementById('ratingSelect').addEventListener('change', (e)=>{
+    state.minRating = Number(e.target.value);
+  });
+
+  function wirePillGroup(containerId, stateKey){
+    const container = document.getElementById(containerId);
+    container.addEventListener('click', (e)=>{
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+      pill.classList.toggle('selected');
+      state[stateKey] = Array.from(container.querySelectorAll('.pill.selected')).map(p=> p.dataset.val);
+    });
+  }
+  wirePillGroup('sizePills', 'sizes');
+  wirePillGroup('crustPills', 'crusts');
+
+  // provider pills — built dynamically from PROVIDERS
+  const providerPills = document.getElementById('providerPills');
+  Object.values(PROVIDERS).forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'pill provider-pill selected';
+    el.dataset.val = p.id;
+    el.innerHTML = `<span class="dot" style="background:${p.color}"></span>${esc(p.name)}`;
+    providerPills.appendChild(el);
+  });
+  providerPills.addEventListener('click', (e)=>{
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    pill.classList.toggle('selected');
+    state.providers = Array.from(providerPills.querySelectorAll('.pill.selected')).map(p=> p.dataset.val);
+  });
+
+  const prioritySeg = document.getElementById('prioritySeg');
+  prioritySeg.addEventListener('click', (e)=>{
+    const seg = e.target.closest('.seg');
+    if (!seg) return;
+    prioritySeg.querySelectorAll('.seg').forEach(s=> s.classList.remove('selected'));
+    seg.classList.add('selected');
+    state.priority = seg.dataset.val;
+  });
+
+  document.getElementById('btnBackToLanding').addEventListener('click', ()=> showView('view-landing'));
+
+  document.getElementById('btnFindDeals').addEventListener('click', ()=>{
+    if (state.sizes.length === 0){
+      showToast('Pick at least one size');
+      return;
+    }
+    if (state.crusts.length === 0){
+      showToast('Pick at least one crust');
+      return;
+    }
+    if (state.providers.length === 0){
+      showToast('Pick at least one app to compare');
+      return;
+    }
+    startSearch();
+  });
+
+  // -- Searching view --
+  const searchingList = document.getElementById('searchingList');
+  const progressFill = document.getElementById('progressFill');
+
+  function buildSearchingRows(providerIds){
+    searchingList.innerHTML = '';
+    progressFill.style.width = '0%';
+    providerIds.forEach(pid=>{
+      const p = PROVIDERS[pid];
+      const row = document.createElement('div');
+      row.className = 'provider-row';
+      row.id = 'prow-' + pid;
+      row.innerHTML = `
+        <div class="plogo" style="background:${p.color}">${esc(p.logo)}</div>
+        <div class="prow-name">${esc(p.name)}</div>
+        <div class="prow-status" id="pstatus-${pid}"><span class="spinner"></span> searching…</div>
+      `;
+      searchingList.appendChild(row);
+    });
+  }
+
+  function updateProviderRow(pid, result){
+    const row = document.getElementById('prow-' + pid);
+    const status = document.getElementById('pstatus-' + pid);
+    if (!row || !status) return;
+    if (result.status === 'ok'){
+      if (result.count > 0){
+        row.classList.add('done-ok');
+        status.classList.add('ok');
+        status.innerHTML = `✓ ${result.count} option${result.count===1?'':'s'} found`;
+      } else {
+        row.classList.add('done-empty');
+        status.innerHTML = `— no matching items`;
+      }
+    } else {
+      row.classList.add('done-fail');
+      status.classList.add('fail');
+      status.innerHTML = `⚠ failed`;
+    }
+    const doneCount = searchingList.querySelectorAll('.done-ok, .done-empty, .done-fail').length;
+    const pct = Math.round((doneCount / state.providers.length) * 100);
+    progressFill.style.width = pct + '%';
+  }
+
+  async function startSearch(){
+    showView('view-searching');
+    buildSearchingRows(state.providers);
+
+    const ctx = { pincode: state.pincode, lat: 26.4499, lng: 80.3319 };
+
+    const { allQuotes, byProvider } = await runSearch(
+      state.query, ctx, state.providers, updateProviderRow
+    );
+
+    const filtered = applyFilters(allQuotes);
+    const ranked = rankQuotes(filtered, state.priority);
+
+    state.lastResult = { ranked, byProvider, matchingCount: filtered.length };
+
+    await wait(450); // let the final progress bar frame render
+    renderResults();
+    showView('view-results');
+  }
+
+  // -- Results view --
+  document.getElementById('btnAdjustTop').addEventListener('click', ()=> showView('view-filters'));
+
+  let resultsViewMode = 'card'; // 'card' | 'table'
+
+  function renderResults(){
+    document.getElementById('resQueryLabel').textContent = state.query;
+    document.getElementById('resPincodeLabel').textContent = state.pincode;
+
+    const { ranked, byProvider } = state.lastResult;
+    const body = document.getElementById('resultsBody');
+
+    if (ranked.length === 0){
+      body.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">🍽️</div>
+          <h3>No deals matched your filters</h3>
+          <p>Try raising your budget, allowing more delivery time, or including more apps.</p>
+          <button class="btn btn-primary" id="btnEmptyAdjust">Adjust filters</button>
+        </div>
+      `;
+      document.getElementById('btnEmptyAdjust').addEventListener('click', ()=> showView('view-filters'));
+      return;
+    }
+
+    const best = ranked[0];
+    const avgTotal = ranked.reduce((s,q)=> s+q.total, 0) / ranked.length;
+    const avgEta = ranked.reduce((s,q)=> s+q.etaMin, 0) / ranked.length;
+    const moneySaved = Math.max(0, avgTotal - best.total);
+    const timeSaved = Math.max(0, avgEta - best.etaMin);
+
+    const providerNotes = Object.keys(byProvider).map(pid=>{
+      const p = PROVIDERS[pid];
+      const arr = byProvider[pid];
+      if (arr === null) return `<div class="provider-note">⚠ ${esc(p.name)} couldn't be reached this time.</div>`;
+      if (arr.length === 0) return `<div class="provider-note">No matching items on ${esc(p.name)} for this search.</div>`;
+      return '';
+    }).join('');
+
+    body.innerHTML = `
+      <div class="savings-hero">
+        <h2>You save ${rupee(moneySaved)} and ${Math.round(timeSaved)} min with this deal.</h2>
+        <div class="tiles">
+          <div class="stat-tile"><div class="num tabular">${rupee(moneySaved)}</div><div class="lbl">Money saved</div></div>
+          <div class="stat-tile"><div class="num tabular">${Math.round(timeSaved)} min</div><div class="lbl">Time saved</div></div>
+          <div class="stat-tile"><div class="num tabular">${ranked.length}</div><div class="lbl">Options compared</div></div>
+        </div>
+      </div>
+
+      ${renderBestDealCard(best)}
+
+      ${providerNotes}
+
+      <div class="section-head">
+        <h3>All matching deals</h3>
+        <div class="view-toggle">
+          <button data-mode="card" class="${resultsViewMode==='card'?'active':''}">Cards</button>
+          <button data-mode="table" class="${resultsViewMode==='table'?'active':''}">Table</button>
+        </div>
+      </div>
+      <div id="allDealsWrap"></div>
+    `;
+
+    document.getElementById('btnGrabDeal').addEventListener('click', ()=> openRedirectModal(best));
+    document.querySelector('.view-toggle').addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      resultsViewMode = btn.dataset.mode;
+      document.querySelectorAll('.view-toggle button').forEach(b=> b.classList.toggle('active', b===btn));
+      renderAllDeals(ranked, best);
+    });
+    document.querySelectorAll('.btn-adjust-inline').forEach(b=>{
+      b.addEventListener('click', ()=> showView('view-filters'));
+    });
+
+    renderAllDeals(ranked, best);
+  }
+
+  function renderBestDealCard(best){
+    const vegTag = best.veg
+      ? `<span class="tag veg">Veg</span>`
+      : `<span class="tag nonveg">Non-veg</span>`;
+    const offerTags = best.offers.map(o=> `<span class="tag offer">${esc(o)}</span>`).join('');
+    const original = best.base + best.delivery + best.taxes + best.packaging;
+
+    return `
+      <div class="best-deal-card">
+        <div class="badge-best">★ Best value for you</div>
+        <div class="deal-head">
+          <div class="plogo" style="background:${best.providerColor}">${esc(best.providerLogo)}</div>
+          <div class="deal-titles">
+            <p class="item-name">${esc(best.item)}</p>
+            <p class="rest-name">${esc(best.restaurant)} · ${esc(best.size)} · ${esc(best.providerName)}</p>
+            <span class="rating">★ ${best.rating.toFixed(1)}</span>
+          </div>
+          <div class="deal-price">
+            <span class="final tabular">${rupee(best.total)}</span>
+            <span class="original tabular">${rupee(original)}</span>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          ${vegTag}
+          <span class="tag">${esc(best.crust)}</span>
+          <span class="tag">${best.etaMin}–${best.etaMax} min</span>
+          ${offerTags}
+        </div>
+
+        <div class="breakdown">
+          <div class="bd-item"><div class="lbl">Item price</div><div class="val tabular">${rupee(best.base)}</div></div>
+          <div class="bd-item"><div class="lbl">Delivery fee</div><div class="val tabular">${best.delivery ? rupee(best.delivery) : 'Free'}</div></div>
+          <div class="bd-item"><div class="lbl">Taxes</div><div class="val tabular">${rupee(best.taxes)}</div></div>
+          <div class="bd-item"><div class="lbl">Packaging</div><div class="val tabular">${rupee(best.packaging)}</div></div>
+          <div class="bd-item green"><div class="lbl">Discount</div><div class="val tabular">-${rupee(best.discount)}</div></div>
+          <div class="bd-item green"><div class="lbl">You pay</div><div class="val tabular">${rupee(best.total)}</div></div>
+        </div>
+
+        <div class="deal-actions">
+          <button class="btn btn-primary" id="btnGrabDeal">Grab this deal →</button>
+          <button class="btn btn-ghost btn-adjust-inline">Adjust filters</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAllDeals(ranked, best){
+    const wrap = document.getElementById('allDealsWrap');
+    if (!wrap) return;
+
+    if (resultsViewMode === 'card'){
+      wrap.innerHTML = `<div class="deal-cards">${ranked.map((q,i)=> renderDealCardRow(q,i,best)).join('')}</div>`;
+    } else {
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table class="deals-table">
+            <thead><tr>
+              <th>#</th><th>App</th><th>Item</th><th>Total</th><th>Delivery</th><th>Rating</th><th>Offer</th><th></th>
+            </tr></thead>
+            <tbody>
+              ${ranked.map((q,i)=> renderDealTableRow(q,i,best)).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    wrap.querySelectorAll('[data-order-uid]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const uid = btn.dataset.orderUid;
+        const q = ranked.find(r=> r.uid === uid);
+        if (q) openRedirectModal(q);
+      });
+    });
+  }
+
+  function renderDealCardRow(q, i, best){
+    const vegTag = q.veg ? `<span class="tag veg">Veg</span>` : `<span class="tag nonveg">Non-veg</span>`;
+    return `
+      <div class="deal-card ${q.uid===best.uid ? 'top':''}">
+        <div class="rank-dot">${i+1}</div>
+        <div class="plogo" style="background:${q.providerColor}">${esc(q.providerLogo)}</div>
+        <div class="info">
+          <div class="iname">${esc(q.item)} · ${esc(q.restaurant)}</div>
+          <div class="isub">
+            <span>★ ${q.rating.toFixed(1)}</span>
+            <span>${q.etaMin}–${q.etaMax} min</span>
+            ${vegTag}
+          </div>
+        </div>
+        <div class="price-col">
+          <div class="p tabular">${rupee(q.total)}</div>
+          <button class="btn btn-ghost" style="padding:7px 14px; margin-top:6px; font-size:12px;" data-order-uid="${esc(q.uid)}">Order →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDealTableRow(q, i, best){
+    const offerText = q.offers && q.offers[0] ? esc(q.offers[0]) : '—';
+    return `
+      <tr class="${q.uid===best.uid ? 'best-row':''}">
+        <td>${i+1}</td>
+        <td>${esc(q.providerName)}</td>
+        <td>${esc(q.item)} (${esc(q.restaurant)})</td>
+        <td class="tabular">${rupee(q.total)}</td>
+        <td>${q.etaMin}–${q.etaMax} min</td>
+        <td>★ ${q.rating.toFixed(1)}</td>
+        <td>${offerText}</td>
+        <td><button class="btn btn-ghost" style="padding:6px 12px; font-size:12px;" data-order-uid="${esc(q.uid)}">Order →</button></td>
+      </tr>
+    `;
+  }
+
+  // ==== 8. REDIRECT MODAL ====
+
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const ringFg = document.getElementById('ringFg');
+  const ringNum = document.getElementById('ringNum');
+  const modalProviderLine = document.getElementById('modalProviderLine');
+  const modalPrice = document.getElementById('modalPrice');
+  const modalEta = document.getElementById('modalEta');
+
+  const RING_R = 48;
+  const RING_CIRC = 2 * Math.PI * RING_R;
+  ringFg.setAttribute('stroke-dasharray', RING_CIRC.toFixed(2));
+
+  let countdownTimer = null;
+  let activeDeal = null;
+
+  function setRing(secondsLeft, totalSeconds){
+    const frac = secondsLeft / totalSeconds;
+    ringFg.setAttribute('stroke-dashoffset', (RING_CIRC * (1-frac)).toFixed(2));
+    ringNum.textContent = secondsLeft;
+  }
+
+  function openRedirectModal(quote){
+    activeDeal = quote;
+    modalProviderLine.textContent = `Opening ${quote.providerName} in a new tab…`;
+    modalPrice.textContent = rupee(quote.total);
+    modalEta.textContent = `${quote.etaMin}–${quote.etaMax} min`;
+
+    modalBackdrop.classList.add('open');
+
+    let secondsLeft = 5;
+    setRing(secondsLeft, 5);
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(()=>{
+      secondsLeft -= 1;
+      if (secondsLeft <= 0){
+        clearInterval(countdownTimer);
+        setRing(0, 5);
+        doRedirect(quote);
+        return;
+      }
+      setRing(secondsLeft, 5);
+    }, 1000);
+  }
+
+  function closeModal(){
+    clearInterval(countdownTimer);
+    modalBackdrop.classList.remove('open');
+    activeDeal = null;
+  }
+
+  function doRedirect(quote){
+    const win = window.open(quote.link, '_blank');
+    modalBackdrop.classList.remove('open');
+    if (!win || win.closed || typeof win.closed === 'undefined'){
+      showToast('Popup blocked — redirecting…');
+      window.location.href = quote.link;
+    }
+    activeDeal = null;
+  }
+
+  document.getElementById('btnModalCancel').addEventListener('click', ()=>{
+    closeModal();
+    showToast('Redirect cancelled');
+  });
+
+  document.getElementById('btnModalOpenNow').addEventListener('click', ()=>{
+    if (activeDeal){
+      const deal = activeDeal;
+      clearInterval(countdownTimer);
+      doRedirect(deal);
+    }
+  });
+
+  modalBackdrop.addEventListener('click', (e)=>{
+    if (e.target === modalBackdrop){
+      closeModal();
+      showToast('Redirect cancelled');
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

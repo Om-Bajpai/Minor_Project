@@ -1,0 +1,9 @@
+{
+  "name": "dealbite",
+  "version": "1.0.0",
+  "description": "DealBite — food deal comparison prototype. No build step required; open index.html directly.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  }
+}
