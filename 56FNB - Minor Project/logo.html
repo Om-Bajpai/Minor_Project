@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Nova </title>
+
+<link rel="stylesheet" href="./logo.css">
+</head>
+<body>
+
+    <div class="ambient-glow" id="ambient"></div>
+
+    <!-- 360 Continuous Spin Stage Core -->
+    <div class="stage-360" id="stage">
+        <div class="logo-card-wrapper" id="cardWrapper">
+            <div class="logo-card" id="card">
+                <div class="spotlight" id="spotlight"></div>
+                
+                <!-- Scalable Dynamic Logo Graphic -->
+                <div class="logo-graphic-container">
+                    <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Orbiting Outer Ring -->
+                        <circle class="svg-ring" cx="50" cy="50" r="44" stroke="url(#gradientGlow)" stroke-width="3" stroke-dasharray="10 8" />
+                        <!-- Solid Inner Shield -->
+                        <circle cx="50" cy="50" r="34" fill="#0c101b" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                        <!-- 56 Front Badge -->
+                        <text x="50" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#fff7ef" font-family="Arial, sans-serif">56</text>
+                        
+                        <defs>
+                            <linearGradient id="gradientGlow" x1="16" y1="16" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ff9f43" />
+                                <stop offset="100%" stop-color="#ff6b00" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Typography Container -->
+                <div class="logo-text-block">
+                    <h1 class="brand-name">Food<span>Nova</span></h1>
+                    <p class="brand-tagline">Bazaar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src=""></script>
+</body>
+</html>

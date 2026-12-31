@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Nova Login</title>
+
+    <link rel="stylesheet" href="./login.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<source>
+
+<div class="container">
+
+    <div class="left">
+
+        <div class="logo">Food Nova</div>
+
+        <h1>Welcome Back</h1>
+
+        <p class="sub">
+            Sign in with your email address and password.
+        </p>
+
+        <form id="loginForm" action="./index.html" method="get">
+
+            <div class="input-box">
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="johndoe123@xyz.com"
+                    required>
+
+                <i class="fa-solid fa-circle-check check"></i>
+
+            </div>
+
+            <div class="input-box">
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="********"
+                    required>
+
+                <i class="fa-solid fa-eye toggle"
+                   id="togglePassword"></i>
+
+            </div>
+
+            <div class="options">
+
+                <label>
+                    <input type="checkbox">
+                    Remember me
+                </label>
+
+                <a href="#">Forgot Password?</a>
+
+            </div>
+
+            <button type="submit">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="signup">
+            Don't have an account?
+            <a href="#">Sign Up</a>
+        </div>
+
+    </div>
+
+    <div class="right">
+        <iframe src="./logo.html" title="Food Nova Logo" class="logo-frame"></iframe>
+    </div>
+
+</div>
+
+<script src="./login.js"></script>
+
+<!--java -->
+<script src="Login.java"></script>
+<source src="./LoginRequest.java"></source>
+<source src="./user.java"></source>
+<source src="./RegisterRequest.java"></source>
+<source src="./UserRepository.java"></source>
+<source src="./UserRepositoryDemo.java"></source>
+<source src="./AuthService.java"></source>
+<source src="./AuthController.java"></source>
+<source src="./Food.java"></source>
+</body>
+</html>
