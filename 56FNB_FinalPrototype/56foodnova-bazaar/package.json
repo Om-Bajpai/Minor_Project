@@ -1,0 +1,13 @@
+{
+  "name": "56foodnova-bazzar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Food deals aggregator prototype — search UI + a mock comparison backend for Swiggy, Zomato, Domino's, Pizza Hut and McDonald's.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

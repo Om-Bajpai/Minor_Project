@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Chatbot — 56FoodNova Bazaar</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/>
+  <link href="/css/styles.css" rel="stylesheet"/>
+  <link href="/css/chatbot.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site-nav" id="siteNav">
+  <div class="site-nav-inner wrap">
+    <a aria-label="FoodNova Bazaar home" class="nav-logo" href="/index.html"><img alt="" class="nav-logo-img" height="40" src="/images/logo-premium.png" width="40"/>FoodNova<em>Bazaar</em></a>
+    <button aria-expanded="false" aria-label="Toggle menu" class="nav-toggle" id="navToggle" type="button"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link" href="/index.html">Home</a><a class="nav-link" href="/marketplace.html">Marketplace</a><a class="nav-link" href="/foodnova.html">FoodNova</a><a class="nav-link" href="/inventory.html">Inventory</a>
+      <button class="nav-link nav-login-btn" id="navLoginBtn" type="button">Login</button><button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggle" type="button"><span class="theme-icon" id="themeIcon">🌙</span></button>
+    </nav>
+  </div>
+</header>
+<main class="chatbot-page wrap">
+  <div class="section-heading"><h2>🤖 Nova.bot</h2><span class="sub">Ask about deals, platforms, or order tracking</span></div>
+  <section aria-label="Nova.bot assistant" class="chatbot-shell chat-panel open" id="chatPanel">
+    <div class="chat-header"><span>🤖 Nova.bot</span><a href="/inventory.html">Inventory</a></div>
+    <div class="chat-body" id="chatBody" aria-live="polite">
+      <div class="chat-msg bot">Hey! I'm Nova.bot, your personal food deal assistant. Ask me about deals, the marketplace, or your order.</div>
+    </div>
+    <div class="chat-quick" id="chatQuick">
+      <button data-q="best deal" type="button">Best deal today?</button>
+      <button data-q="how it works" type="button">How does FoodNova work?</button>
+      <button data-q="track order" type="button">Track my order</button>
+      <button data-q="marketplace" type="button">Browse marketplace</button>
+    </div>
+    <div class="chat-input-row">
+      <input autocomplete="off" id="chatInput" placeholder="Type a message…" type="text" aria-label="Chat message"/>
+      <button id="chatSend" type="button">Send</button>
+    </div>
+  </section>
+</main>
+<footer class="site-footer wrap"><p class="site-disclaimer"><strong>Disclaimer:</strong> Prices and discounts are illustrative and may change. Order tracking is a demo; FoodNova Bazaar does not process orders or payments. Purchases are completed on the linked platform.</p><p class="site-credit">Made with love and fire <span aria-hidden="true">❤️🔥</span></p></footer>
+<script src="/js/site.js"></script>
+</body>
+</html>

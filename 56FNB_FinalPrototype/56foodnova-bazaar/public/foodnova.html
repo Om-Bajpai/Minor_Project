@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en"><head><title>FoodNova — 56FoodNova Bazaar</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/><link href="/css/styles.css" rel="stylesheet"/></head><body><header class="site-nav" id="siteNav">
+<div class="site-nav-inner wrap">
+<a class="nav-logo" href="/index.html"><img alt="" class="nav-logo-img" height="40" src="/images/logo-premium.png" width="40"/>FoodNova<em>Bazaar</em></a>
+<button aria-expanded="false" aria-label="Toggle menu" class="nav-toggle" id="navToggle" type="button">
+<span></span><span></span><span></span>
+</button>
+<nav class="nav-links" id="navLinks">
+<a class="nav-link" href="/index.html">Home</a>
+<a class="nav-link" href="/marketplace.html">Marketplace</a>
+<a class="nav-link active" href="/foodnova.html">FoodNova</a>
+<a class="nav-link" href="/inventory.html">Inventory</a>
+<button class="nav-link nav-login-btn" id="navLoginBtn" type="button">Login</button>
+<button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggle" type="button">
+<span class="theme-icon" id="themeIcon">🌙</span>
+</button>
+</nav>
+</div>
+</header><div class="app-page" id="page-foodnova">
+<div class="wrap">
+<main>
+<!-- HERO + SEARCH -->
+<section class="hero flow-stage active" id="stage-hero">
+<h1>Stop hopping apps.<br/>Let the <em>bazaar</em> hunt your deal.</h1>
+<p>Type what you're craving. We'll run through Swiggy, Zomato, Domino's, Pizza Hut and McDonald's at once, and hand you the single best deal — with the receipts to prove it.</p>
+<div class="search-stall">
+<svg aria-hidden="true" fill="none" height="20" viewbox="0 0 24 24" width="20">
+<circle cx="11" cy="11" r="7" stroke="rgba(255,243,222,0.5)" stroke-width="2"></circle>
+<path d="M20 20L16.5 16.5" stroke="rgba(255,243,222,0.5)" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+<label class="visually-hidden" for="query">Search for a dish</label>
+<input autocomplete="off" id="query" placeholder="Try “pizza”, “biryani”, “burger”…" type="text"/>
+<button class="hunt-btn search-hunt-btn" id="huntBtn" type="button">Hunt the Bazaar</button>
+</div>
+<div class="quick-chips">
+<button class="quick-chip" data-fill="pizza" type="button">🍕 pizza</button>
+<button class="quick-chip" data-fill="biryani" type="button">🍛 biryani</button>
+<button class="quick-chip" data-fill="burger" type="button">🍔 burger</button>
+<button class="quick-chip" data-fill="sushi" type="button">🍣 sushi</button>
+<button class="quick-chip" data-fill="momos" type="button">🥟 momos</button>
+<button class="quick-chip" data-fill="pasta" type="button">🍝 pasta</button>
+<button class="quick-chip" data-fill="soft drink" type="button">🥤 soft drink</button>
+</div>
+<div aria-hidden="true" class="platform-ticker">
+<div class="ticker-track" id="tickerTrack"></div>
+</div>
+</section>
+<!-- FILTERS -->
+<section aria-label="Refine your search" class="flow-stage" id="stage-filters">
+<div class="page-heading-row">
+<button class="ghost-cta small-ghost" id="backToSearchBtn" type="button">← Back to search</button>
+<p class="filters-heading"><span class="pip"></span> Refine your hunt for “<span id="filterQueryLabel">pizza</span>”</p>
+</div>
+<div class="filter-grid">
+<div class="filter-block">
+<label class="title" for="priceRange">Price range — under this amount</label>
+<input id="priceRange" max="1000" min="150" step="10" type="range" value="600"/>
+<div class="range-value">Up to <span id="priceVal">₹600</span></div>
+</div>
+<div class="filter-block">
+<label class="title" id="typeLabel">Food type</label>
+<div aria-labelledby="typeLabel" class="chip-row" id="typeChips" role="group">
+</div>
+</div>
+<div class="filter-block">
+<label class="title" id="flavorLabel">Flavour</label>
+<div aria-labelledby="flavorLabel" class="chip-row" id="flavorChips" role="group">
+</div>
+</div>
+<div class="filter-block">
+<label class="title" for="deliveryTime">Delivery time</label>
+<select id="deliveryTime">
+<option>Less than 30 min</option>
+<option>30 min</option>
+<option selected="">1 hr</option>
+<option>2 hrs</option>
+</select>
+</div>
+<div class="filter-block">
+<label class="title" id="platformLabel">Platform preference (optional)</label>
+<div aria-labelledby="platformLabel" class="platform-toggles" id="platformToggles" role="group">
+<label class="ptoggle"><input checked="" data-platform="swiggy" type="checkbox"/> <span class="dot" style="background:var(--swiggy)"></span> Swiggy</label>
+<label class="ptoggle"><input checked="" data-platform="zomato" type="checkbox"/> <span class="dot" style="background:var(--zomato)"></span> Zomato</label>
+<label class="ptoggle"><input checked="" data-platform="dominos" type="checkbox"/> <span class="dot" style="background:var(--dominos)"></span> Domino's</label>
+<label class="ptoggle"><input checked="" data-platform="pizzahut" type="checkbox"/> <span class="dot" style="background:var(--pizzahut)"></span> Pizza Hut</label>
+<label class="ptoggle"><input checked="" data-platform="mcdonalds" type="checkbox"/> <span class="dot" style="background:var(--mcdonalds)"></span> McDonald's</label>
+</div>
+</div>
+</div>
+<div class="hunt-row">
+<span class="hunt-hint">Choose your preferences, then confirm to start the hunt.</span>
+<button class="hunt-btn" id="confirmFiltersBtn" type="button">Confirm &amp; Hunt →</button>
+</div>
+</section>
+<!-- SCAN STAGE -->
+<section aria-label="Searching platforms" class="flow-stage" id="stage-scan">
+<div class="scan-top">
+<span class="scan-title">Scanning every platform you picked for “<span id="scanQueryLabel">pizza</span>”…</span>
+<button class="cancel-btn" id="cancelScan" type="button">← Back to filters</button>
+</div>
+<div class="scan-grid">
+<div class="panel" id="leftPanel">
+<div id="scanAnim">
+<p aria-live="polite" class="status-line" id="statusLine">Peeking into Swiggy's cart…</p>
+<p class="status-sub">Comparing prices, coupons and delivery windows in real time.</p>
+<div aria-hidden="true" class="scan-lane">
+<div class="beam"></div>
+<div class="stall-badge b1">S</div>
+<div class="stall-badge b2">Z</div>
+<div class="stall-badge b3">D</div>
+<div class="stall-badge b4">P</div>
+<div class="stall-badge b5">M</div>
+</div>
+<div class="ring-wrap">
+<svg aria-hidden="true" height="64" viewbox="0 0 64 64" width="64">
+<circle cx="32" cy="32" fill="none" r="27" stroke="rgba(255,243,222,0.12)" stroke-width="6"></circle>
+<circle cx="32" cy="32" fill="none" id="ringProgress" r="27" stroke="var(--mango)" stroke-dasharray="169.6" stroke-dashoffset="169.6" stroke-linecap="round" stroke-width="6" transform="rotate(-90 32 32)"></circle>
+<text class="ring-num" id="ringNum" text-anchor="middle" x="32" y="37">10</text>
+</svg>
+<div>
+<div style="font-size:13px;color:rgba(255,243,222,0.6);">seconds left</div>
+<div style="font-size:12px;color:rgba(255,243,222,0.4);">checking every platform at once</div>
+</div>
+</div>
+</div>
+<div class="winner-card" id="winnerCard">
+<div class="confetti" id="confetti"></div>
+<div class="ticket">
+<div class="ticket-top">
+<span class="best-stamp">BEST DEAL</span>
+<span class="platform-pill"><span class="dot" id="ticketDot" style="background:var(--zomato)"></span><span id="ticketPlatformName">Zomato</span></span>
+</div>
+<div class="ticket-price">₹<span id="ticketPrice">329</span><span class="was">₹<span id="ticketWas">499</span></span></div>
+<span class="ticket-discount" id="ticketDiscount">34% off · extra Gold discount applied</span>
+<div class="ticket-meta">
+<div><span>Delivery</span><span id="ticketMins">35 min</span></div>
+<div><span>Item</span><span id="ticketItem">Margherita, Peppy Paneer</span></div>
+<div><span>Saved</span><span id="ticketSaved">₹170 vs full price</span></div>
+</div>
+<div class="ticket-cta">
+<a class="ticket-btn" href="https://www.zomato.com/" id="dealLink" rel="noopener" target="_blank">Open this deal ↗</a>
+</div>
+</div>
+</div>
+<div class="winner-card" id="scanErrorCard">
+<div class="ticket" style="text-align:center;">
+<p id="errorTitle" style="font-weight:600;font-size:15px;margin:0 0 8px;">No deals matched your filters</p>
+<p id="errorSub" style="font-size:13px;color:rgba(28,19,11,0.65);margin:0 0 18px;">Try raising the price cap or allowing more delivery time.</p>
+<button class="ticket-btn" id="errorBackBtn" type="button">Back to filters</button>
+</div>
+</div>
+</div>
+<div class="panel">
+<div class="blog">
+<h2>How the bazaar haggled</h2>
+<p class="lede">A quick breakdown of what we found, while you waited ten seconds instead of ten minutes.</p>
+<div class="stat-block" id="statDelivery">
+<h3>Delivery time, side by side</h3>
+<div id="deliveryBars"></div>
+</div>
+<div class="stat-block" id="statPrice">
+<h3>Price, side by side</h3>
+<div id="priceBars"></div>
+</div>
+<div class="stat-block" id="statSaved">
+<div class="savings-highlight">
+<div class="save-figure">
+<div class="num" id="saveRupees">₹0</div>
+<div class="lbl">saved vs full menu price</div>
+</div>
+<div class="save-figure">
+<div class="num" id="saveMinutes">~0 min</div>
+<div class="lbl">saved vs checking every app yourself</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="redirect-banner" id="redirectBanner">
+<span class="msg">Opening <b id="redirectPlatformName">Zomato</b> in <b id="countdownNum">3</b>…</span>
+<button class="cancel-btn" id="stayHereBtn" type="button">Stay on this page</button>
+</div>
+</section>
+<!-- REDIRECT STAGE -->
+<section aria-label="Redirecting" class="flow-stage" id="stage-redirect">
+<div class="arrive-badge" id="arriveBadge" style="background:var(--zomato)">Z</div>
+<h2 class="display">Taking you to <span id="arrivePlatformName">Zomato</span>…</h2>
+<p class="sub">Sending you straight through — no extra tab, no extra click.</p>
+<div class="redirect-actions">
+<a class="primary-cta" href="https://www.zomato.com/" id="manualRedirectBtn" target="_self">Continue now ↗</a>
+<button class="ghost-cta" id="huntAgainBtn" type="button">Hunt another deal instead</button>
+</div>
+<p class="proto-note" id="protoNote">Prototype demo — this sends you to Zomato's real homepage. The price shown earlier is illustrative, not a live deal.</p>
+</section>
+</main>
+</div>
+</div><div class="modal-overlay" id="loginModal">
+<div class="modal-box">
+<h2>Login to 56FoodNovaBazaar</h2>
+<p class="sub">Demo login — this is a prototype, no account is actually created.</p>
+<form id="loginForm">
+<div class="modal-field">
+<label for="loginEmail">Email</label>
+<input id="loginEmail" placeholder="you@example.com" required="" type="email"/>
+</div>
+<div class="modal-field">
+<label for="loginPassword">Password</label>
+<input id="loginPassword" placeholder="••••••••" required="" type="password"/>
+</div>
+<div class="modal-actions">
+<button class="modal-close" id="loginModalClose" type="button">Cancel</button>
+<button class="modal-submit" type="submit">Login</button>
+</div>
+</form>
+</div>
+</div><button aria-label="Open Nova.bot assistant" class="chat-fab" id="chatFab" type="button">🤖</button><div class="chat-panel" id="chatPanel"><div class="chat-header"><span>🤖 Nova.bot</span><button aria-label="Close chat" id="chatClose" type="button">✕</button></div><div class="chat-body" id="chatBody"><div class="chat-msg bot">Hey! I'm Nova.bot your personal food deal assistant. Ask me about deals, the marketplace, or your order.</div></div><div class="chat-quick" id="chatQuick"><button data-q="best deal" type="button">Best deal today?</button><button data-q="how it works" type="button">How does FoodNova work?</button><button data-q="track order" type="button">Track my order</button></div><div class="chat-input-row"><input autocomplete="off" id="chatInput" placeholder="Type a message…" type="text"/><button id="chatSend" type="button">Send</button></div></div><footer class="site-footer wrap"><p class="site-disclaimer"><strong>Disclaimer:</strong> Prices and discounts are illustrative and may change. Order tracking is a demo; FoodNova Bazaar does not process orders or payments. Purchases are completed on the linked platform.</p><p class="site-credit">Made with love and fire <span aria-hidden="true">❤️🔥</span></p></footer><script src="/js/app.js"></script><script src="/js/site.js"></script></body></html>

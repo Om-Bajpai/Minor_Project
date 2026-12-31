@@ -1,0 +1,12 @@
+.inv-page{padding-bottom:40px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.inv-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--surface-border);border-radius:18px;background:var(--surface);transition:border-color .2s,transform .2s}
+.inv-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.inv-card-head{display:flex;align-items:center;gap:12px}
+.inv-icon{font-size:30px;line-height:1}
+.inv-card h3{margin:0;font-size:18px;color:var(--text-main)}
+.inv-card p.desc{margin:0;color:var(--text-muted);font-size:13px;line-height:1.55}
+.inv-open{margin-left:auto;flex:0 0 auto;padding:7px 12px;border-radius:999px;background:var(--accent);color:var(--accent-text);font-size:12px;font-weight:700;text-decoration:none}
+.inv-open:hover{filter:brightness(1.08)}
+.inv-open.disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.inv-grid{grid-template-columns:1fr}}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Login — 56FoodNova Bazaar</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/>
+  <link href="/css/styles.css" rel="stylesheet"/>
+  <link href="/css/login.css" rel="stylesheet"/>
+</head>
+<body class="login-page">
+  <div aria-hidden="true" class="login-bg-logo"></div>
+  <header class="login-header wrap">
+    <a aria-label="FoodNova Bazaar home" class="nav-logo" href="/index.html">
+      <img alt="" class="nav-logo-img" height="40" src="/images/logo-premium.png" width="40"/>FoodNova<em>Bazaar</em>
+    </a>
+    <button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggle" type="button">
+      <span class="theme-icon" id="themeIcon">🌙</span>
+    </button>
+  </header>
+  <main class="login-layout">
+    <section aria-labelledby="brandTitle" class="login-brand">
+      <h2 id="brandTitle">Your next great meal starts at <em>the Bazaar.</em></h2>
+      <p>Sign in to keep your food deals and favorite finds close at hand.</p>
+      <ul class="login-perks">
+        <li><span aria-hidden="true">🔎</span><div><strong>Hunt smarter</strong><small>Compare deals across your favorite platforms.</small></div></li>
+        <li><span aria-hidden="true">🔥</span><div><strong>Catch the good stuff</strong><small>Find today's biggest food savings in one place.</small></div></li>
+        <li><span aria-hidden="true">🛍️</span><div><strong>Browse your way</strong><small>Explore the marketplace whenever hunger hits.</small></div></li>
+      </ul>
+    </section>
+
+    <section aria-label="Account access" class="login-card login-view" data-view="auth" id="loginCard">
+      <a class="login-back" href="/index.html">← Back to FoodNova Bazaar</a>
+      <p class="login-eyebrow" id="authEyebrow">Welcome back</p>
+      <h1 id="loginTitle">Sign in</h1>
+      <p class="login-description" id="authDescription">Log in to continue exploring food deals.</p>
+      <div aria-label="Account access options" class="login-tabs" role="tablist">
+        <button aria-controls="signinForm" aria-selected="true" class="login-tab active" id="tab-signin" role="tab" type="button">Sign in</button>
+        <button aria-controls="signupForm" aria-selected="false" class="login-tab" id="tab-signup" role="tab" tabindex="-1" type="button">Create account</button>
+      </div>
+      <form id="signinForm" novalidate>
+        <div class="login-field">
+          <label for="siEmail">Email</label>
+          <input autocomplete="email" id="siEmail" name="email" type="email"/>
+          <p class="login-error" id="siEmailError"></p>
+        </div>
+        <div class="login-field">
+          <label for="siPassword">Password</label>
+          <div class="login-pw">
+            <input autocomplete="current-password" id="siPassword" name="password" type="password"/>
+            <button aria-label="Show password" aria-pressed="false" class="login-pw-toggle" data-target="siPassword" type="button">Show</button>
+          </div>
+          <p class="login-error" id="siPasswordError"></p>
+          <p class="login-caps" hidden id="siCaps">Caps Lock is on.</p>
+        </div>
+        <div class="login-row">
+          <label class="login-check"><input id="siRemember" type="checkbox"/> Remember my email</label>
+          <button class="login-linkbtn" id="forgotLink" type="button">Forgot password?</button>
+        </div>
+        <button class="login-submit" type="submit">Sign in <span aria-hidden="true" class="spinner"></span></button>
+        <div class="login-divider"><span>or</span></div>
+        <button class="login-secondary" id="guestBtn" type="button">Continue as guest</button>
+      </form>
+      <form hidden id="signupForm" novalidate>
+        <div class="login-field">
+          <label for="suName">Name</label>
+          <input autocomplete="name" id="suName" name="name" type="text"/>
+          <p class="login-error" id="suNameError"></p>
+        </div>
+        <div class="login-field">
+          <label for="suEmail">Email</label>
+          <input autocomplete="email" id="suEmail" name="email" type="email"/>
+          <p class="login-error" id="suEmailError"></p>
+        </div>
+        <div class="login-field">
+          <label for="suPassword">Password</label>
+          <div class="login-pw">
+            <input autocomplete="new-password" id="suPassword" name="password" type="password"/>
+            <button aria-label="Show password" aria-pressed="false" class="login-pw-toggle" data-target="suPassword" type="button">Show</button>
+          </div>
+          <div aria-hidden="true" class="login-meter" data-score="0" id="suMeter"><i></i><i></i><i></i><i></i></div>
+          <p class="login-strength" id="suStrengthText">Use 8+ characters with upper &amp; lower case and a number.</p>
+          <ul class="login-rules" id="suRules">
+            <li data-rule="len">8+ characters</li><li data-rule="case">Upper &amp; lower case</li><li data-rule="num">A number</li>
+          </ul>
+          <p class="login-error" id="suPasswordError"></p>
+        </div>
+        <div class="login-field">
+          <label for="suConfirm">Confirm password</label>
+          <input autocomplete="new-password" id="suConfirm" name="confirmPassword" type="password"/>
+          <p class="login-error" id="suConfirmError"></p>
+        </div>
+        <div class="login-field login-terms">
+          <label class="login-check"><input id="suTerms" type="checkbox"/> I agree to the demo account terms.</label>
+          <p class="login-error" id="suTermsError"></p>
+        </div>
+        <button class="login-submit" type="submit">Create account <span aria-hidden="true" class="spinner"></span></button>
+      </form>
+      <p class="login-note">Demo only — no real account is created and no password is sent to a server.</p>
+    </section>
+
+    <section aria-labelledby="forgotTitle" class="login-card login-view" data-view="forgot" hidden>
+      <button class="login-back" id="backToSignin" type="button">← Back to sign in</button>
+      <p class="login-eyebrow">Account help</p>
+      <h1 id="forgotTitle">Reset password</h1>
+      <p class="login-description">Enter your email to see the demo reset confirmation.</p>
+      <form id="forgotForm" novalidate>
+        <div class="login-field">
+          <label for="fgEmail">Email</label>
+          <input autocomplete="email" id="fgEmail" name="email" type="email"/>
+          <p class="login-error" id="fgEmailError"></p>
+        </div>
+        <button class="login-submit" type="submit">Continue <span aria-hidden="true" class="spinner"></span></button>
+        <p aria-live="polite" class="login-success" hidden id="fgSuccess"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="welcomeTitle" class="login-card login-view login-done" data-view="welcome" hidden>
+      <div aria-hidden="true" class="login-check-anim">✓</div>
+      <p class="login-eyebrow">You're already signed in</p>
+      <h1 id="welcomeTitle">Welcome, <span id="welcomeName"></span>!</h1>
+      <p class="login-description">Continue exploring deals or switch to another demo account.</p>
+      <a class="login-submit" id="welcomeContinue" href="/index.html">Continue</a>
+      <button class="login-secondary" id="switchAccountBtn" type="button">Switch account</button>
+    </section>
+
+    <section aria-labelledby="successTitle" class="login-card login-view login-done" data-view="success" hidden>
+      <div aria-hidden="true" class="login-check-anim">✓</div>
+      <p class="login-eyebrow">You're all set</p>
+      <h1 id="successTitle">Welcome!</h1>
+      <p class="login-description" id="successText">Taking you back in <span id="successCount">3</span> seconds…</p>
+      <a class="login-submit" id="successGo" href="/index.html">Go now</a>
+      <button class="login-secondary" id="successStay" type="button">Stay on this page</button>
+    </section>
+  </main>
+  <footer class="site-footer wrap login-footer">
+    <p class="site-copyright">© 56FoodNova Bazaar · Demo experience</p>
+    <p class="site-disclaimer"><strong>Disclaimer:</strong> Prices and discounts are illustrative and may change. Order tracking is a demo; FoodNova Bazaar does not process orders or payments. Purchases are completed on the linked platform.</p>
+    <p class="site-credit">Made with love and fire <span aria-hidden="true">❤️🔥</span></p>
+  </footer>
+  <script src="/js/site.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

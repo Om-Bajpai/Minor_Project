@@ -1,0 +1,15 @@
+.chatbot-page{padding-top:30px;padding-bottom:40px}
+.chatbot-page .section-heading{margin-bottom:20px}
+.chatbot-shell{display:flex;flex-direction:column;max-width:850px;min-height:min(68vh,720px);margin:0 auto 16px;border:1px solid var(--surface-border);border-radius:20px;background:var(--surface);box-shadow:var(--site-shadow);overflow:hidden}
+.chatbot-shell.chat-panel{position:relative;inset:auto;width:100%;max-height:none;display:flex;z-index:auto}
+.chatbot-shell .chat-header{padding:16px 20px}
+.chatbot-shell .chat-header a{color:var(--accent);font-size:13px;text-decoration:none}
+.chatbot-shell .chat-body{flex:1;min-height:320px;max-height:none;padding:20px}
+.chatbot-shell .chat-msg{max-width:min(82%,620px);white-space:pre-line}
+.chatbot-shell .chat-quick{padding:0 20px 14px}
+.chatbot-shell .chat-input-row{border-top:1px solid var(--surface-border)}
+.chatbot-shell .chat-input-row input{min-width:0;padding:16px 18px}
+.chatbot-shell .chat-input-row button{padding:0 22px}
+.chatbot-shell .chat-input-row .chat-mic{padding:0 14px}
+.chatbot-shell .chat-voice-status{padding:8px 20px}
+@media(max-width:600px){.chatbot-shell{min-height:70vh}.chatbot-shell .chat-body{padding:14px}.chatbot-shell .chat-quick{padding:0 14px 12px}}

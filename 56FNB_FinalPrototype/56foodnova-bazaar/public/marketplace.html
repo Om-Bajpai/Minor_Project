@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en"><head><title>Marketplace — 56FoodNova Bazaar</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/><link href="/css/styles.css" rel="stylesheet"/></head><body><div aria-hidden="true" class="bg-logo-layer"></div><header class="site-nav" id="siteNav">
+<div class="site-nav-inner wrap">
+<a class="nav-logo" href="/index.html"><img alt="" class="nav-logo-img" height="40" src="/images/logo-premium.png" width="40"/>FoodNova<em>Bazaar</em></a>
+<button aria-expanded="false" aria-label="Toggle menu" class="nav-toggle" id="navToggle" type="button">
+<span></span><span></span><span></span>
+</button>
+<nav class="nav-links" id="navLinks">
+<a class="nav-link" href="/index.html">Home</a>
+<a class="nav-link active" href="/marketplace.html">Marketplace</a>
+<a class="nav-link" href="/foodnova.html">FoodNova</a>
+<a class="nav-link" href="/inventory.html">Inventory</a>
+<button class="nav-link nav-login-btn" id="navLoginBtn" type="button">Login</button>
+<button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggle" type="button">
+<span class="theme-icon" id="themeIcon">🌙</span>
+</button>
+</nav>
+</div>
+</header><div class="app-page wrap" id="page-marketplace">
+<div class="section-heading">
+<h2>🛍️ Marketplace</h2>
+</div>
+<div class="marketplace-toolbar">
+<input autocomplete="off" class="marketplace-search" id="marketplaceSearch" placeholder="Search the marketplace…" type="text"/>
+<section aria-label="Marketplace filters" class="marketplace-filter-panel">
+<h3 class="marketplace-filter-heading">Filters</h3>
+<div class="marketplace-filter-controls">
+<label class="marketplace-filter-group" for="marketplaceRating">
+<span class="marketplace-filter-label">Minimum rating</span>
+<select aria-label="Filter marketplace by minimum rating" class="marketplace-filter" id="marketplaceRating">
+<option value="3">3.0★ and up</option>
+<option value="3.5">3.5★ and up</option>
+<option value="4">4.0★ and up</option>
+<option value="4.5">4.5★ and up</option>
+<option value="5">5.0★ only</option>
+</select>
+</label>
+<label class="marketplace-vegetarian">
+<input id="marketplaceVegetarian" type="checkbox"/>
+<span aria-hidden="true" class="marketplace-switch"></span>
+<span>Only vegetarian</span>
+</label>
+<label class="marketplace-filter-group" for="marketplaceSort">
+<span class="marketplace-filter-label">Sort by price</span>
+<select aria-label="Sort marketplace by price" class="marketplace-sort" id="marketplaceSort">
+<option value="asc">Price: low to high</option>
+<option value="desc">Price: high to low</option>
+</select>
+</label>
+</div>
+</section>
+<div class="chip-row" id="marketplaceCategoryChips"></div>
+</div>
+<div class="marketplace-grid" id="marketplaceGrid">
+<p class="empty-state">Loading marketplace…</p>
+</div>
+</div><div class="modal-overlay" id="loginModal">
+<div class="modal-box">
+<h2>Login to 56FoodNovaBazaar</h2>
+<p class="sub">Demo login — this is a prototype, no account is actually created.</p>
+<form id="loginForm">
+<div class="modal-field">
+<label for="loginEmail">Email</label>
+<input id="loginEmail" placeholder="you@example.com" required="" type="email"/>
+</div>
+<div class="modal-field">
+<label for="loginPassword">Password</label>
+<input id="loginPassword" placeholder="••••••••" required="" type="password"/>
+</div>
+<div class="modal-actions">
+<button class="modal-close" id="loginModalClose" type="button">Cancel</button>
+<button class="modal-submit" type="submit">Login</button>
+</div>
+</form>
+</div>
+</div><button aria-label="Open Nova.bot assistant" class="chat-fab" id="chatFab" type="button">🤖</button><div class="chat-panel" id="chatPanel"><div class="chat-header"><span>🤖 Nova.bot</span><button aria-label="Close chat" id="chatClose" type="button">✕</button></div><div class="chat-body" id="chatBody"><div class="chat-msg bot">Hey! I'm Nova.bot your personal food deal assistant. Ask me about deals, the marketplace, or your order.</div></div><div class="chat-quick" id="chatQuick"><button data-q="best deal" type="button">Best deal today?</button><button data-q="how it works" type="button">How does FoodNova work?</button><button data-q="track order" type="button">Track my order</button></div><div class="chat-input-row"><input autocomplete="off" id="chatInput" placeholder="Type a message…" type="text"/><button id="chatSend" type="button">Send</button></div></div><footer class="site-footer wrap"><p class="site-disclaimer"><strong>Disclaimer:</strong> Prices and discounts are illustrative and may change. Order tracking is a demo; FoodNova Bazaar does not process orders or payments. Purchases are completed on the linked platform.</p><p class="site-credit">Made with love and fire <span aria-hidden="true">❤️🔥</span></p></footer><script src="/js/site.js"></script></body></html>

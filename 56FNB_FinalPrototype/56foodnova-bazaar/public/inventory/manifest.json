@@ -1,0 +1,75 @@
+[
+ {
+  "id": "menu",
+  "name": "Menu",
+  "icon": "🍽️",
+  "page": "/menu.html",
+  "desc": "Browse Marketplace offers, add them to your cart, or save them to your wishlist.",
+  "files": [],
+  "keys": [
+   "foodnovaCart",
+   "foodnovaWishlist",
+   "foodnovaOrders",
+   "foodnovaDealQuery",
+   "foodnova_last_order"
+  ],
+  "api": null,
+  "deps": []
+ },
+ {
+  "id": "cart",
+  "name": "Cart",
+  "icon": "🛒",
+  "page": "/cart.html",
+  "desc": "Review cart items, adjust quantities, remove offers, and continue to checkout.",
+  "files": [],
+  "keys": [
+   "foodnovaCart"
+  ],
+  "api": null,
+  "deps": []
+ },
+ {
+  "id": "wishlist",
+  "name": "Wishlist",
+  "icon": "❤️",
+  "page": "/wishlist.html",
+  "desc": "Review saved Marketplace offers, add individual items or all items to the cart, and remove favourites.",
+  "files": [],
+  "keys": [
+   "foodnovaWishlist",
+   "foodnovaCart"
+  ],
+  "api": null,
+  "deps": []
+ },
+ {
+  "id": "payment",
+  "name": "Payment",
+  "icon": "💳",
+  "page": "/payment.html",
+  "desc": "Place a demo order using Cash on Delivery or UPI demo checkout; no real payment is processed.",
+  "files": [],
+  "keys": [
+   "foodnova_pending_payment",
+   "foodnova_order_code",
+   "foodnova_payment",
+   "foodnovaOrders",
+   "foodnovaCart",
+   "foodnova_offline_order"
+  ],
+  "api": null,
+  "deps": []
+ },
+ {
+  "id": "track-order",
+  "name": "Track Order",
+  "icon": "📦",
+  "page": "/track-order.html",
+  "desc": "Track the latest demo order and follow its simulated delivery journey.",
+  "files": [],
+  "keys": [],
+  "api": null,
+  "deps": []
+ }
+]

@@ -1,0 +1,64 @@
+/* Decorative delivery-scooter background for the Home page.
+   Pure CSS transforms; never intercepts pointer events. */
+.scooter-layer{
+  position:absolute; top:80px; left:0; right:0; height:620px;
+  overflow:hidden; pointer-events:none; z-index:0;
+  contain:layout paint;
+}
+[data-theme="dark"] .scooter-layer::before{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 55% 45% at 78% 30%, rgba(255,150,30,.16), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 15% 75%, rgba(255,200,60,.10), transparent 70%);
+}
+body.home-scooters #page-home,
+body.home-scooters .site-footer{ position:relative; z-index:1; }
+
+.scooter{
+  position:absolute; top:var(--top); left:0;
+  opacity:0; will-change:transform,opacity;
+  animation:sc-drive-a var(--dur) linear var(--delay) infinite;
+}
+.scooter.sc-path-b{ animation-name:sc-drive-b; }
+.scooter svg{
+  display:block; overflow:visible; width:var(--w); height:auto;
+  filter:drop-shadow(0 0 7px var(--glow));
+}
+.sc-wheel{ transform-box:fill-box; transform-origin:center; animation:sc-spin .55s linear infinite; }
+
+@keyframes sc-drive-a{
+  0%   { transform:translate3d(-300px,0,0); opacity:0; }
+  6%   { opacity:.85; }
+  25%  { transform:translate3d(calc(25vw - 200px),-10px,0); }
+  50%  { transform:translate3d(calc(50vw - 150px),6px,0); }
+  75%  { transform:translate3d(calc(75vw - 100px),-8px,0); }
+  94%  { opacity:.85; }
+  100% { transform:translate3d(calc(100vw + 60px),0,0); opacity:0; }
+}
+@keyframes sc-drive-b{
+  0%   { transform:translate3d(-300px,8px,0); opacity:0; }
+  6%   { opacity:.78; }
+  30%  { transform:translate3d(calc(30vw - 210px),-12px,0); }
+  55%  { transform:translate3d(calc(55vw - 165px),10px,0); }
+  80%  { transform:translate3d(calc(80vw - 120px),-6px,0); }
+  94%  { opacity:.78; }
+  100% { transform:translate3d(calc(100vw + 60px),0,0); opacity:0; }
+}
+@keyframes sc-spin{ to{ transform:rotate(360deg); } }
+
+/* Smaller screens: fewer, smaller scooters. */
+@media (max-width:720px){
+  .scooter-layer{ height:420px; }
+  .scooter svg{ width:calc(var(--w) * .62); }
+  .sc-swiggy,.sc-pizzahut,.sc-dominos{ display:none; }
+  .sc-zomato{ --top:20px !important; }
+  .sc-mcd{ --top:170px !important; }
+}
+/* Set by scooters.js on low-power devices. */
+.sc-lite .sc-swiggy,.sc-lite .sc-pizzahut,.sc-lite .sc-dominos{ display:none; }
+.sc-paused .scooter,.sc-paused .sc-wheel{ animation-play-state:paused; }
+
+@media (prefers-reduced-motion:reduce){
+  .scooter-layer{ display:none; }
+  .scooter,.scooter.sc-path-b,.sc-wheel{ animation:none; }
+}

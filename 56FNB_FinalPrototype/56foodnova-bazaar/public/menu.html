@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Menu — 56FoodNova Bazaar</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/>
+  <link href="/css/styles.css" rel="stylesheet"/>
+  <link href="/css/modules.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site-nav" id="siteNav">
+  <div class="site-nav-inner wrap">
+    <a aria-label="FoodNova Bazaar home" class="nav-logo" href="/index.html"><img alt="" class="nav-logo-img" height="40" src="/images/logo-premium.png" width="40"/>FoodNova<em>Bazaar</em></a>
+    <button aria-expanded="false" aria-label="Toggle menu" class="nav-toggle" id="navToggle" type="button"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks">
+      <a class="nav-link" href="/index.html">Home</a><a class="nav-link" href="/marketplace.html">Marketplace</a><a class="nav-link" href="/foodnova.html">FoodNova</a><a class="nav-link" href="/inventory.html">Inventory</a>
+      <button class="nav-link nav-login-btn" id="navLoginBtn" type="button">Login</button><button aria-label="Toggle dark or light mode" class="theme-toggle" id="themeToggle" type="button"><span class="theme-icon" id="themeIcon">🌙</span></button>
+    </nav>
+  </div>
+</header>
+<main class="app-page wrap module-page" data-module="menu">
+  <div class="section-heading"><h2>🍽️ Menu</h2><span class="sub">Marketplace offers from all available platforms</span></div>
+  <div class="module-toolbar"><a class="module-back" href="/inventory.html">← Inventory</a><a class="module-action" href="/cart.html">View Cart</a><a class="module-action" href="/wishlist.html">View Wishlist</a></div>
+  <form class="menu-search" id="menuSearchForm" role="search" autocomplete="off">
+    <label class="menu-search-label" for="menuSearchInput">Find something delicious</label>
+    <div class="menu-search-row">
+      <div class="menu-search-field">
+        <span class="menu-search-icon" aria-hidden="true">🔍</span>
+        <input id="menuSearchInput" name="q" type="search" maxlength="100" enterkeyhint="search" placeholder="Try “Margherita Pizza” or “Chicken Burger”" aria-controls="menuSearchSuggestions" aria-expanded="false" aria-autocomplete="list"/>
+        <div class="menu-search-suggestions" id="menuSearchSuggestions" role="listbox" aria-label="Menu search suggestions" hidden></div>
+        <button aria-label="Clear search" class="menu-search-clear" hidden="" id="menuSearchClear" type="button">✕</button>
+      </div>
+      <button class="module-button primary menu-search-submit" type="submit">Search</button>
+    </div>
+  </form>
+  <div class="menu-search-status" id="menuSearchStatus" role="status" aria-live="polite"></div>
+  <div class="module-list search-results" id="menuSearchResults" hidden=""></div>
+  <div class="module-list" id="moduleContent" aria-live="polite"><p class="empty-state">Loading menu…</p></div>
+</main>
+<footer class="site-footer wrap"><p class="site-disclaimer"><strong>Disclaimer:</strong> Prices and discounts are illustrative and may change. Order tracking is a demo; FoodNova Bazaar does not process orders or payments. Purchases are completed on the linked platform.</p><p class="site-credit">Made with love and fire <span aria-hidden="true">❤️🔥</span></p></footer>
+<script src="/js/site.js"></script><script src="/js/modules.js"></script>
+</body>
+</html>
